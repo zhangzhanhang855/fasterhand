@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>手速测试器 (3秒挑战)</title>
+    <style>
+        /* CSS：负责应用的视觉样式 */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f0f2f5;
+        }
+        .container {
+            text-align: center;
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            width: 300px;
+        }
+        h1 { color: #333; }
+        .stat-box {
+            font-size: 1.2rem;
+            margin: 10px 0;
+            color: #555;
+        }
+        #count-display {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #007bff;
+            margin: 20px 0;
+        }
+        #click-btn {
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: transform 0.1s;
+            width: 100%;
+        }
+        #click-btn:active {
+            transform: scale(0.95);
+        }
+        #click-btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        #reset-btn {
+            margin-top: 15px;
+            background: none;
+            border: none;
+            color: #007bff;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>手速测试</h1>
+    <div class="stat-box">剩余时间: <span id="time-left">3.0</span>s</div>
+    <div id="count-display">0</div>
+    <button id="click-btn">点击开始！</button>
+    <br>
+    <button id="reset-btn" onclick="resetGame()">重新开始</button>
+</div>
+
+<script>
+    // JavaScript：负责核心逻辑
+    let count = 0;
+    let timeLeft = 3.0;
+    let timer = null;
+    let isRunning = false;
+
+    const clickBtn = document.getElementById('click-btn');
+    const countDisplay = document.getElementById('count-display');
+    const timeDisplay = document.getElementById('time-left');
+
+    // 核心点击事件
+    clickBtn.addEventListener('click', () => {
+        if (!isRunning && timeLeft > 0) {
+            startTimer(); // 第一次点击时启动计时器
+        }
+        
+        if (timeLeft > 0) {
+            count++;
+            countDisplay.textContent = count;
+            clickBtn.textContent = "快快快！";
+        }
+    });
+
+    function startTimer() {
+        isRunning = true;
+        // 使用 setInterval 每 100 毫秒运行一次，实现丝滑的倒计时效果
+        timer = setInterval(() => {
+            timeLeft -= 0.1;
+            
+            // 保持显示一位小数
+            timeDisplay.textContent = timeLeft.toFixed(1);
+
+            if (timeLeft <= 0) {
+                endGame();
+            }
+        }, 100);
+    }
+
+    function endGame() {
+        clearInterval(timer);
+        isRunning = false;
+        timeLeft = 0;
+        timeDisplay.textContent = "0.0";
+        clickBtn.disabled = true;
+        clickBtn.textContent = "时间到！";
+        
+        // 计算每秒点击次数 (CPS)
+        const cps = (count / 3).toFixed(2);
+        alert(`挑战结束！\n总点击次数: ${count}\n平均每秒点击 (CPS): ${cps}`);
+    }
+
+    function resetGame() {
+        clearInterval(timer);
+        count = 0;
+        timeLeft = 3.0;
+        isRunning = false;
+        countDisplay.textContent = "0";
+        timeDisplay.textContent = "3.0";
+        clickBtn.disabled = false;
+        clickBtn.textContent = "点击开始！";
+    }
+</script>
+
+</body>
+</html>
